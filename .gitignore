@@ -1,0 +1,65 @@
+# =========================
+# System / OS Files
+# =========================
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# =========================
+# Environment / حساس data
+# =========================
+.env
+.env.*
+*.key
+*.pem
+*.crt
+
+# =========================
+# Composer
+# =========================
+/vendor/
+
+# =========================
+# Node (if used)
+# =========================
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# =========================
+# CodeIgniter 3 Logs & Cache
+# =========================
+/application/logs/*
+/application/cache/*
+
+# =========================
+# Uploads (dynamic files)
+# =========================
+/uploads/*
+/assets/uploads/*
+/files/*
+
+# =========================
+# Sessions (if file-based)
+# =========================
+/application/sessions/*
+/application/config/*
+
+# =========================
+# IDE / Editor Files
+# =========================
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# =========================
+# Backup / Archive Files
+# =========================
+*.zip
+*.tar
+*.gz
+*.rar

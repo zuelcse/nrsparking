@@ -1,0 +1,73 @@
+<section class="content-header">
+   <div class="container-fluid">
+      <div class="row mb-2">
+         <div class="col-sm-6"> <h1>Police Station Form</h1> </div>
+         <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right">
+               <li class="breadcrumb-item"><a href="<?=base_url()?>">Home</a></li>
+               <li class="breadcrumb-item active">General Settings</li>
+               <li class="breadcrumb-item active">Police Station Form</li>
+            </ol>
+         </div>
+      </div>
+   </div><!-- /.container-fluid -->
+</section>
+
+<section class="content">
+   <div class="container-fluid">
+      <div class="row">
+         <div class="col-md-12">
+            <div class="card card-success">
+               <div class="card-header">
+                  <h3 class="card-title"><?=$meta_title?></h3>
+                  <a class="btn btn-primary btn-sm float-right" href="<?=base_url()?>settings/upazila_thana">List</a>
+               </div>
+               <div><?php //echo validation_errors(); ?></div>
+               <?php if($this->session->flashdata('success')):?>
+                  <div class="alert alert-success">
+                     <a class="close" data-dismiss="alert">&times;</a>
+                     <?php echo $this->session->flashdata('success');;?>
+                  </div>
+               <?php endif; ?>
+               <?php 
+                  $attributes = array('id' => '');
+                  echo form_open_multipart(uri_string(), $attributes);
+               ?>  
+               <div class="card-body">
+                  <div class="row">
+                     <div class="col-md-12">
+                        <div class="form-group">
+                           <label>Division</label>
+                           <?php echo form_error('division_id');
+                           $more_attr = 'class="form-control form-control-sm" id="division"';
+                           echo form_dropdown('division_id', $divisions, set_value('division_id',$info->division_id), $more_attr);
+                           ?>
+                        </div>
+                     </div>
+
+                     <div class="col-md-6">
+                        <div class="form-group">
+                           <label class="form-label">District Name (in English)</label>
+                           <?php echo form_error('per_district_id');?> 
+                           <input type="text" name="name_en" value="<?=set_value('name_en', $info->name_en)?>" class="form-control form-control-sm">
+                        </div>
+                     </div>
+                     <div class="col-md-6">
+                        <div class="form-group">
+                           <label class="form-label">District Name (in Bengali)</label>
+                           <div><?php echo form_error('name_bn'); ?></div>
+                           <input type="text" name="name_bn" value="<?=set_value('name_bn', $info->name_bn)?>" class="form-control form-control-sm">
+                        </div>
+                     </div>
+                  </div>
+               </div>
+               
+               <div class="card-footer">
+                  <?php echo form_submit('submit', 'Save Update', 'class="btn btn-primary float-right"'); ?>
+               </div>
+               <?php echo form_close();?>
+            </div>
+         </div>
+      </div>
+</div><!-- /.container-fluid -->
+</section>

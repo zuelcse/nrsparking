@@ -1,0 +1,128 @@
+<?php defined('BASEPATH') or exit('No direct script access allowed');
+
+
+
+class Website extends CI_Controller {
+
+	public $data = [];
+
+
+
+	public function __construct() {
+
+		parent::__construct();
+
+	}
+
+
+
+	public function index() {
+
+		// Load View
+
+      	// $this->data['meta_title'] = 'My Profile';
+
+		$data['domain_title'] = $this->lang->line('domain_title');
+
+		$this->load->view('index.php',$data);
+
+	}
+
+
+
+	// public function casual_parking() {
+
+		// Load View
+
+      	// $this->data['meta_title'] = 'My Profile';
+
+		// $data['domain_title'] = $this->lang->line('domain_title');
+
+		// $this->load->view('casual_parking.php',$data);
+
+	// }
+
+
+
+	public function about_us(){   
+
+        $this->data['meta_title'] = 'About us';        
+
+        $this->data['subview'] = 'about_us';
+
+        $this->load->view('about_us.php',$data);
+
+    }
+
+    
+
+    public function pricing(){   
+
+        $this->data['meta_title'] = 'Pricing';        
+
+        $this->data['subview'] = 'pricing';
+
+        $this->load->view('pricing.php',$data);
+
+    }
+
+
+
+    public function contact_us(){   
+
+        $this->data['meta_title'] = 'Contact us';        
+
+        $this->data['subview'] = 'contact_us';
+
+        $this->load->view('contact_us.php',$data);
+
+    }
+
+
+
+    public function booking_on_the_run(){   
+
+        $this->data['meta_title'] = 'Booking on the run';        
+
+        $this->data['subview'] = 'booking_on_the_run';
+
+        $this->load->view('booking_on_the_run.php',$data);
+
+    }
+
+    public function casual_parking(){   
+
+        $this->data['meta_title'] = 'Casual Parking';        
+
+        $this->data['subview'] = 'casual_parking';
+
+        $this->load->view('casual_parking.php',$data);
+
+    }
+
+    public function early_bird_parking(){   
+
+        $this->data['meta_title'] = 'Early Bird Parking';        
+
+        $this->data['subview'] = 'early_bird_parking';
+
+        $this->load->view('early_bird_parking.php',$data);
+
+    }
+
+    public function monthly_parking(){   
+
+        $this->data['meta_title'] = 'Monthly Parking';        
+
+        $this->data['subview'] = 'monthly_parking';
+
+        $this->load->view('monthly_parking.php',$data);
+
+    } 
+    
+    public function test(){echo 'Md. Zuel Ali <br> +8801738051123';}
+
+
+
+}
+
