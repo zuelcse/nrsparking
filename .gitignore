@@ -45,7 +45,7 @@ yarn-error.log
 # =========================
 /application/sessions/*
 /application/config/*
-/application/libraries/stripe-php/*
+/application/libraries/stripe-php/README.md
 
 # =========================
 # IDE / Editor Files
