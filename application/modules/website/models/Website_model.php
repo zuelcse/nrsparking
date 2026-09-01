@@ -31,5 +31,19 @@ class Website_model extends CI_Model {
 
 	}
 
+	public function getRecentPublished($limit = 5, $excludeId = 0){
+        if ((int) $excludeId > 0) {
+            $this->db->where('id !=', (int) $excludeId);
+        }
+
+        return $this->db
+            ->where('status', 'published')
+            ->order_by('published_at', 'DESC')
+            ->order_by('id', 'DESC')
+            ->limit((int) $limit)
+            ->get('blogs')
+            ->result();
+    }
+
 }
 ?>

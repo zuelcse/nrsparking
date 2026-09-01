@@ -111,6 +111,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                                 <!-- <li class="nav-item"><a class="page-scroll" href="#team">Team</a></li> -->
                                 <li class="nav-item"><a href="<?=base_url('contact-us')?>">Contact our Team</a></li>
                                 <li class="nav-item active"><a href="<?=base_url('booking-on-the-run')?>">Booking on the run</a></li>
+                                <li class="nav-item"><a href="<?=base_url('blogs')?>">Blog</a></li>
                             </ul>
                         </div>
                         

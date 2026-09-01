@@ -317,6 +317,12 @@
                                         <p>Token</p>
                                     </a>
                                 </li>
+                                <li class="nav-item">
+                                    <a href="<?=base_url()?>settings/blog" class="nav-link <?=active_menu_method('blog')?> <?=active_menu_method('token_add')?>  <?=active_menu_method('token_edit')?>  <?=active_menu_method('token_edit_csv')?> <?=active_menu_method('token_edit_range')?>">
+                                        <i class="far fa-circle nav-icon"></i>
+                                        <p>Blog</p>
+                                    </a>
+                                </li>
                                 
                                 <?php /*
                                 <li class="nav-item">

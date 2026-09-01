@@ -348,351 +348,180 @@ class Settings extends Backend_Controller
         }
         redirect('settings/token');
     }
-    /****************************** Division ********************************/
-    /************************************************************************/  
-    public function division()
-    {
-         //$this->data['results'] = $this->Common_model->getAllData('divisions');
-         // print_r($this->data['results']); exit;
-         $this->data['results'] = $this->Common_model->get_data('divisions'); 
 
-         // $this->data['users'] = $this->manage_model->users();
-        $this->data['meta_title'] = 'Division';//$this->lang->line('edit_group_title');
+
+    /****************************** Blog ********************************/
+
+    public function blog(){
+        $this->data['results'] = $this->Common_model->get_data('blogs'); 
+
+        // $this->data['users'] = $this->manage_model->users();
+        $this->data['meta_title'] = 'Blog';
         $this->data['domain_title'] = $this->lang->line('domain_title');
-        $this->data['subview'] = 'division/all';
+        $this->data['subview'] = 'blog/all';
         $this->load->view('backend/_layout_main', $this->data);
     }
+    public function blog_add(){
+        $this->setBlogValidationRules();
+        if ($this->form_validation->run() === true) {
+            $title = trim((string) $this->input->post('title', true));
+            $slugInput = trim((string) $this->input->post('slug', true));
+            $slug = $this->makeSlug($slugInput !== '' ? $slugInput : $title);
 
-    public function division_add()
-    {
-       // CI Validation
-        $this->form_validation->set_rules('name_en', 'Division Name English', 'required|trim');
-        $this->form_validation->set_rules('name_bn', 'Division Name Bngla', 'required|trim');
-
-        if ($this->form_validation->run() == true) {
+            // print_r($this->session);exit;
+            if ($this->Settings_model->getBySlug($slug)) {
+                $this->session->set_flashdata('warning', 'Slug already exists. Use a unique slug.');
+                redirect('settings/blog_add');
+                return;
+            }
+            $uploadedImage = $this->handleBlogImageUpload();
+            $status = (string) $this->input->post('status', true);
+            $publishedAt = date('Y-m-d H:i:s');
 
             $form_data = array(
-                'name_en' => $this->input->post('name_en'),
-                'name_bn' => $this->input->post('name_bn')
+                'title' => $title,
+                'slug' => $slug,
+                'meta_title' => trim((string) $this->input->post('meta_title', true)),
+                'meta_description' => trim((string) $this->input->post('meta_description', true)),
+                'meta_tags' => trim((string) $this->input->post('meta_tags', true)),
+                'short_description' => trim((string) $this->input->post('short_description', true)),
+                'content' => (string) $this->input->post('content', false),
+                'featured_image' => $uploadedImage !== null ? $uploadedImage : null,
+                'status' => $status,
+                'published_at' => $publishedAt,
+                'created_by' => (int) $this->session->userdata('user_id'),
+                'updated_by' => (int) $this->session->userdata('user_id'),
             );
 
-            if ($this->Common_model->save('divisions', $form_data)) {
-                $this->session->set_flashdata('success', 'Division create successfully.');
-                redirect('settings/division');
+            if ($this->Common_model->save('blogs', $form_data)) {
+                $this->session->set_flashdata('success', 'Blog create successfully.');
+                redirect('settings/blog');
             }
         }
-
-        // // Load page
-        $this->data['meta_title'] = 'Create Division';
-        $this->data['subview'] = 'division/add';
-        $this->load->view('backend/_layout_main', $this->data);
-    }
-
-    public function division_edit($id)
-    {
-        // CI Validation
-        $this->form_validation->set_rules('name_en', 'Division Name English', 'required|trim');
-        $this->form_validation->set_rules('name_bn', 'Division Name Bngla', 'required|trim');
-
-        if ($this->form_validation->run() == true) {
-
-            $form_data = array(
-                'name_en' => $this->input->post('name_en'),
-                'name_bn' => $this->input->post('name_bn')
-            );
-
-            // print_r($form_data); exit;
-            if ($this->Common_model->edit('divisions', $id, 'id', $form_data)) {
-                $this->session->set_flashdata('success', 'Information update successfully.');
-                redirect('settings/division');
-            }
-        }
-        //Result
-        $this->data['info'] = $this->Settings_model->get_info_division($id);
 
         // Load page
-        $this->data['meta_title'] = 'Edit Division';
-        $this->data['subview'] = 'division/edit';
+        $this->data['meta_title'] = 'Create Blog Rate';
+        $this->data['subview'] = 'blog/add';
         $this->load->view('backend/_layout_main', $this->data);
     }
 
-    public function division_delete($id)
+    public function blog_edit($id){
+        $this->setBlogValidationRules();
+
+        if ($this->form_validation->run() == true) {
+            $title = trim((string) $this->input->post('title', true));
+            $slugInput = trim((string) $this->input->post('slug', true));
+            $slug = $this->makeSlug($slugInput !== '' ? $slugInput : $title);
+            $status = (string) $this->input->post('status', true);
+
+            $form_data = array(
+                'title' => $this->input->post('title'),
+                // 'rate' => $this->input->post('rate'),
+                // 'note' => $this->input->post('note'),
+                'title' => $title,
+
+                'slug' => $slug,
+                'meta_title' => trim((string) $this->input->post('meta_title', true)),
+                'meta_description' => trim((string) $this->input->post('meta_description', true)),
+                'meta_tags' => trim((string) $this->input->post('meta_tags', true)),
+                'short_description' => trim((string) $this->input->post('short_description', true)),
+                'content' => (string) $this->input->post('content', false),
+                // 'featured_image' => $featuredImage,
+                'status' => $status,
+                //'published_at' => $publishedAt,
+                // 'updated_by' => (int) $this->session->userdata('admin_user_id'),
+            );
+
+            $uploadedImage = $this->handleBlogImageUpload();
+            if ($uploadedImage === false) {
+                redirect('admin/blog/edit/' . (int) $blog->id);
+                return;
+            }
+
+            $featuredImage = isset($blog->featured_image) ? (string) $blog->featured_image : null;
+            if ($uploadedImage !== null) {
+                $featuredImage = $uploadedImage;
+            }
+
+            if($featuredImage){
+                $form_data['featured_image'] = $featuredImage;
+            }
+        // print_r($form_data);exit;
+            if ($this->Common_model->edit('blogs', $id, 'id', $form_data)) {
+                $this->session->set_flashdata('success', 'Information update successfully');
+                redirect('settings/blog');
+            }
+        }
+
+        $this->data['blog'] = $this->Common_model->getWhere('blogs', $id, 'id');
+
+        // Load page
+        $this->data['meta_title'] = 'Edit Blog';
+        $this->data['subview'] = 'blog/edit';
+        $this->load->view('backend/_layout_main', $this->data);
+    }
+
+
+    private function makeSlug($value)
     {
-        if($this->Settings_model->get_division_delete($id)){
+        $value = strtolower(trim((string) $value));
+        $value = preg_replace('/[^a-z0-9]+/', '-', $value);
+        return trim((string) $value, '-');
+    }
+
+    private function setBlogValidationRules()
+    {
+        $this->form_validation->set_rules('title', 'Title', 'trim|required|max_length[255]');
+        $this->form_validation->set_rules('slug', 'Slug', 'trim|max_length[255]');
+        $this->form_validation->set_rules('meta_title', 'Meta Title', 'trim|max_length[255]');
+        $this->form_validation->set_rules('meta_description', 'Meta Description', 'trim|max_length[500]');
+        $this->form_validation->set_rules('meta_tags', 'Meta Tags', 'trim|max_length[500]');
+        $this->form_validation->set_rules('short_description', 'Short Description', 'trim|max_length[500]');
+        $this->form_validation->set_rules('content', 'Content', 'required');
+        $this->form_validation->set_rules('status', 'Status', 'required|in_list[draft,published]');
+        $this->form_validation->set_rules('published_at', 'Published At', 'trim');
+    }
+
+    private function handleBlogImageUpload()
+    {
+        if (!isset($_FILES['featured_image_file']) || empty($_FILES['featured_image_file']['name'])) {
+            return null;
+        }
+
+        $uploadPath = FCPATH . 'uploads/blog/';
+        if (!is_dir($uploadPath)) {
+            @mkdir($uploadPath, 0777, true);
+        }
+        @chmod(FCPATH . 'uploads/', 0777);
+        @chmod($uploadPath, 0777);
+        if (!is_writable($uploadPath)) {
+            $this->session->set_flashdata('blog_error', 'Upload folder is not writable. Please check permissions for uploads/blog.');
+            return false;
+        }
+
+        $config = array(
+            'upload_path' => $uploadPath,
+            'allowed_types' => 'jpg|jpeg|png|gif|webp',
+            'max_size' => 4096,
+            'encrypt_name' => true,
+        );
+
+        $this->upload->initialize($config);
+        if (!$this->upload->do_upload('featured_image_file')) {
+            $this->session->set_flashdata('blog_error', $this->upload->display_errors('', ''));
+            return false;
+        }
+
+        $uploaded = $this->upload->data();
+        return 'uploads/blog/' . $uploaded['file_name'];
+    }
+    public function blog_delete($id){
+        if($this->Common_model->delete('blogs','id',$id)){
             $this->session->set_flashdata('success', 'Information delete successfully');
-            redirect('settings/division');
+            redirect('settings/blog');
         }else{
             $this->session->set_flashdata('warning', 'Something is wrong!');
-            redirect('settings/division');
-        }
-
-    }
-
-    /****************************** District ********************************/
-    /************************************************************************/    
-    public function district(){
-        $this->data['results'] = $this->Settings_model->get_district_list();
-       // echo "<pre>";
-       // print_r($this->data['results']); exit;
-
-        // Load page
-        $this->data['meta_title'] = 'District List';
-        $this->data['subview'] = 'district/all';
-        $this->load->view('backend/_layout_main', $this->data);
-    }
-
-
-    public function district_add(){
-        $this->form_validation->set_rules('per_division_id', 'Division', 'required|trim');
-        $this->form_validation->set_rules('name_en', 'District Name (in English)', 'required|trim');
-        $this->form_validation->set_rules('name_bn', 'District Name (in Bengali)', 'trim');
-
-        if ($this->form_validation->run() == true) {
-            $form_data = array(
-                'division_id' => $this->input->post('per_division_id'),
-                'name_en' => $this->input->post('name_en'),
-                'name_bn' => $this->input->post('name_bn'),
-            );
-
-            if ($this->Common_model->save('districts', $form_data)) {
-                $this->session->set_flashdata('success', 'District create successfully.');
-                redirect('settings/district');
-            }
-        }
-
-        $this->data['division'] = $this->Common_model->get_division();
-
-        // Load page
-        $this->data['meta_title'] = 'Create District';
-        $this->data['subview'] = 'district/add';
-        $this->load->view('backend/_layout_main', $this->data);
-    }
-
-    public function district_edit($id){
-        $this->form_validation->set_rules('division_id', 'Division', 'required|trim');
-        $this->form_validation->set_rules('name_en', 'District Name (in English)', 'required|trim');
-        $this->form_validation->set_rules('name_bn', 'District Name (in Bengali)', 'trim');
-
-        if ($this->form_validation->run() == true) {
-            $form_data = array(
-                'division_id' => $this->input->post('division_id'),
-                'name_en' => $this->input->post('name_en'),
-                'name_bn' => $this->input->post('name_bn'),
-            );
-
-            if ($this->Common_model->edit('districts', $id, 'id', $form_data)) {
-                $this->session->set_flashdata('success', 'District create successfully.');
-                redirect('settings/district');
-            }
-        }
-
-        $this->data['info'] = $this->Settings_model->get_info('districts', $id);
-        $this->data['divisions'] = $this->Common_model->get_division();
-
-        // Load page
-        $this->data['meta_title'] = 'Edit District';
-        $this->data['subview'] = 'district/edit';
-        $this->load->view('backend/_layout_main', $this->data);
-    }
-
-    public function district_delete($id){
-        if($this->Common_model->delete('districts','id',$id)){
-            $this->session->set_flashdata('success', 'Information delete successfully');
-            redirect('settings/district');
-        }else{
-            $this->session->set_flashdata('warning', 'Something is wrong!');
-            redirect('settings/district');
+            redirect('settings/blog');
         }
     }
-
-    /****************************** Sub Register Office ********************************/
-    /************************************************************************/  
-    public function sub_register_office()
-    {
-         //$this->data['results'] = $this->Common_model->getAllData('divisions');
-         
-         $this->data['results'] = $this->Settings_model->get_sub_register_office(); 
-         // print_r($this->data['results']); exit;
-         // $this->data['users'] = $this->manage_model->users();
-         $this->data['meta_title'] = 'Sub Register Office';//$this->lang->line('edit_group_title');
-         $this->data['domain_title'] = $this->lang->line('domain_title');
-         $this->data['subview'] = 'sub_register_office/all';
-         $this->load->view('backend/_layout_main', $this->data);
-    }
-
-    public function sub_register_office_add(){
-       // CI Validation
-        $this->form_validation->set_rules('name_en', 'Sub Register Office Name English', 'required|trim');
-        $this->form_validation->set_rules('name_bn', 'Sub Register Office Name Bangla', 'required|trim');
-        $this->form_validation->set_rules('per_division_id', 'Division Name', 'required|trim');
-        $this->form_validation->set_rules('per_district_id', 'District Name', 'required|trim');
-        $this->form_validation->set_rules('per_upa_tha_id', 'Upazila Name', 'required|trim');
-
-        if ($this->form_validation->run() == true) {
-
-            $form_data = array(
-                'name_en' => $this->input->post('name_en'),
-                'name_bn' => $this->input->post('name_bn'),
-                'per_division_id'=> $this->input->post('per_division_id'),
-                'per_district_id'=> $this->input->post('per_district_id'),
-                'per_upa_tha_id' => $this->input->post('per_upa_tha_id')
-            );
-
-            if ($this->Common_model->save('sub_register_office', $form_data)) {
-               // print_r($form_data);exit();
-                $this->session->set_flashdata('success', 'Sub Register Office create successfully.');
-                redirect('settings/sub_register_office');
-            }
-        }
-
-        //Dropdown
-        $this->data['divisions'] = $this->Common_model->get_division(); 
-
-        // // Load page
-        $this->data['meta_title'] = 'Create Sub Register Office';
-        $this->data['subview'] = 'sub_register_office/add';
-        $this->load->view('backend/_layout_main', $this->data);
-    }
-
-    public function sub_register_office_edit($id)
-    {
-        // CI Validation
-        $this->form_validation->set_rules('name_en', 'Sub Register Office Name English', 'required|trim');
-        $this->form_validation->set_rules('name_bn', 'Sub Register Office Name Bangla', 'required|trim');
-        $this->form_validation->set_rules('per_division_id', 'Division Name', 'required|trim');
-        $this->form_validation->set_rules('per_district_id', 'District Name', 'required|trim');
-        $this->form_validation->set_rules('per_upa_tha_id', 'Upazila Name', 'required|trim');
-
-        if ($this->form_validation->run() == true) {
-
-            $form_data = array(
-                'name_en' => $this->input->post('name_en'),
-                'name_bn' => $this->input->post('name_bn'),
-                'per_division_id'=> $this->input->post('per_division_id'),
-                'per_district_id'=> $this->input->post('per_district_id'),
-                'per_upa_tha_id' => $this->input->post('per_upa_tha_id')
-            );
-
-            // print_r($form_data); exit;
-            if ($this->Common_model->edit('sub_register_office', $id, 'id', $form_data)) {
-                $this->session->set_flashdata('success', 'Information update successfully.');
-                redirect('settings/sub_register_office');
-            }
-        }
-        //Result
-        $this->data['info'] = $this->Settings_model->get_info_sub_register_office($id);
-        //Dropdown
-        $this->data['divisions'] = $this->Common_model->get_division();
-        $this->data['districts'] = $this->Common_model->get_district();  
-        $this->data['upazilas'] = $this->Common_model->get_upazila();  
-        // Load page
-        $this->data['meta_title'] = 'Edit Sub Register Office';
-        $this->data['subview'] = 'sub_register_office/edit';
-        $this->load->view('backend/_layout_main', $this->data);
-    }
-
-    public function sub_register_office_delete($id)
-    {
-        if($this->Settings_model->get_sub_register_office_delete($id)){
-            $this->session->set_flashdata('success', 'Information delete successfully');
-            redirect('settings/sub_register_office');
-        }else{
-            $this->session->set_flashdata('warning', 'Something is wrong!');
-            redirect('settings/sub_register_office');
-        }
-
-    }
-
-    /****************************** Mouza ********************************/
-    /************************************************************************/  
-    public function mouza()
-    {
-         //$this->data['results'] = $this->Common_model->getAllData('divisions');
-         
-         $this->data['results'] = $this->Settings_model->get_mouza();
-         // print_r($this->data['results']); exit;
-         // $this->data['users'] = $this->manage_model->users();
-         $this->data['meta_title'] = 'mouza';
-         //$this->lang->line('edit_group_title');
-         $this->data['domain_title'] = $this->lang->line('domain_title');
-         $this->data['subview'] = 'mouza/all';
-         $this->load->view('backend/_layout_main', $this->data);
-    }
-
-    public function mouza_add()
-    {
-       // CI Validation
-        $this->form_validation->set_rules('name_en', 'Mouza Name', 'required|trim');
-
-        if ($this->form_validation->run() == true) {
-
-            $form_data = array(
-                'name_en' => $this->input->post('name_en'),
-                'no_en' => $this->input->post('no_en'),
-                'per_division_id'=> $this->input->post('per_division_id'),
-                'per_district_id'=> $this->input->post('per_district_id'),
-                'per_upa_tha_id' => $this->input->post('per_upa_tha_id')
-            );
-
-            if ($this->Common_model->save('mouza', $form_data)) {
-               // print_r($form_data);exit();
-                $this->session->set_flashdata('success', 'Mouza create successfully.');
-                redirect('settings/mouza');
-            }
-        }
-
-        //Dropdown
-        $this->data['divisions'] = $this->Common_model->get_division(); 
-
-        // // Load page
-        $this->data['meta_title'] = 'Create Mouza';
-        $this->data['subview'] = 'mouza/add';
-        $this->load->view('backend/_layout_main', $this->data);
-    }
-
-    public function mouza_edit($id)
-    {
-        // CI Validation
-        $this->form_validation->set_rules('name_en', 'Mouza Name', 'required|trim');
-
-        if ($this->form_validation->run() == true) {
-
-            $form_data = array(
-                'name_en' => $this->input->post('name_en'),
-                'no_en' => $this->input->post('no_en'),
-                'per_division_id'=> $this->input->post('per_division_id'),
-                'per_district_id'=> $this->input->post('per_district_id'),
-                'per_upa_tha_id' => $this->input->post('per_upa_tha_id')
-            );
-
-            // print_r($form_data); exit;
-            if ($this->Common_model->edit('mouza', $id, 'id', $form_data)) {
-                $this->session->set_flashdata('success', 'Information update successfully.');
-                redirect('settings/mouza');
-            }
-        }
-        //Result
-        $this->data['info'] = $this->Settings_model->get_info_mouza($id);
-        //Dropdown
-        $this->data['divisions'] = $this->Common_model->get_division();
-        $this->data['districts'] = $this->Common_model->get_district();  
-        $this->data['upazilas'] = $this->Common_model->get_upazila();  
-        // Load page
-        $this->data['meta_title'] = 'Edit Mouza';
-        $this->data['subview'] = 'mouza/edit';
-        $this->load->view('backend/_layout_main', $this->data);
-    }
-
-    public function mouza_delete($id)
-    {
-        if($this->Settings_model->get_mouza_delete($id)){
-            $this->session->set_flashdata('success', 'Information delete successfully');
-            redirect('settings/mouza');
-        }else{
-            $this->session->set_flashdata('warning', 'Something is wrong!');
-            redirect('settings/mouza');
-        }
-
-    }
-
 }

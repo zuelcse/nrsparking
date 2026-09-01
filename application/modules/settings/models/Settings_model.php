@@ -429,4 +429,8 @@ class Settings_model extends MY_Model {
         return $query;
     }
 
+    public function getBySlug($slug){
+        return $this->db->where('slug', $slug)->get('blogs')->row();
+    }
+
 }

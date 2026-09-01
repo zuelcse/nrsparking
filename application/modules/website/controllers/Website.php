@@ -71,6 +71,19 @@ class Website extends CI_Controller {
 
     }
 
+    public function blog_details($slug){
+        $this->data['meta_title'] = 'Blog Details';        
+
+        $this->data['subview'] = 'blog_details';
+        $this->data['blogs'] = $this->Website_model->getWhere('blogs', $slug, 'slug');
+        // print_r($this->data['blogs'][0]['id'].'D');
+        // exit;
+        $this->data['domain_title'] = "NRS Parking Car Parking Spaces for Rent in Sydney";
+        $this->data['recent_posts'] = $this->Website_model->getRecentPublished(6, $this->data['blogs'][0]['id']);
+
+        $this->load->view('blog_details.php',$this->data);
+    }
+
     
 
     public function pricing(){   

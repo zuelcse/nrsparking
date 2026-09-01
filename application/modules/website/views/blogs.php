@@ -235,7 +235,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                                     </div>
                                     <p class="text"><?=$blog['short_description']?></p>
                                     <p class="custom_list_style" ><?=date('d M Y', strtotime($blog['published_at']))?></p>
-                                    <a class="features-btn" href="<?=base_url('blog/' . $blog['slug'])?>">READ MORE</a>
+                                    <a class="features-btn" href="<?=base_url('blog-details/' . $blog['slug'])?>">READ MORE</a>
                                 </div>
                             </div>
                         </div>

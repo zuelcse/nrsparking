@@ -3543,6 +3543,10 @@ ul.social{
     left: 43%;
   }
 }
+
+.navbar-area .navbar .navbar-nav .nav-item a {
+    font-size: 15px !important;
+}
   
 /*a.pricing_readmore a:focus, a:hover{
   text-decoration: underline;

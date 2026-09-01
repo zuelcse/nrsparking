@@ -28,6 +28,9 @@
               <button type="button" class="btn btn-tool" data-card-widget="remove"><i class="fas fa-remove"></i></button>
             </div>
           </div>
+          <div class="card-body">
+            <div id="infoMessage"><?php echo $message; ?></div>
+          </div>
           <!-- /.card-header -->
           <div class="card-body">
           <!-- <form action="<?=base_url('manage_user/edit_user/'.$user->id)?>" method="post"> -->
@@ -39,7 +42,7 @@
                     <h3 class="card-title">Information </h3>
                     
                   </div>
-                  <div id="infoMessage"><?php echo $message; ?></div>
+                  <!-- <div id="infoMessage"><?php echo $message; ?></div> -->
                   <div class="card-body">
                   <!-- /.form-group -->
                     <div class="input-group mb-3">
@@ -228,6 +231,43 @@
                   </div>
                 </div>
                 <!-- /.card -->
+              </div>
+              <!-- /.col -->
+
+              <!-- /.col -->
+              <div class="col-md-12">
+                <div class="card card-success">
+                  <div class="card-header">
+                    <h3 class="card-title">Cars Information</h3>
+                  </div>
+                  <div class="card-body">
+                    <!-- Column Titles -->
+                    <div class="row font-weight-bold mb-2 text-center">
+                      <div class="col-md-4"> Car Registration Number </div>
+                      <div class="col-md-4"> Car Make and Model </div>
+                      <div class="col-md-3"> Status </div>
+                    </div>
+                    <!-- Multiple Cars --> 
+                    <?php foreach ($cars as $key => $car) { ?> 
+                    <div class="row mb-2">
+                      <!-- Hidden ID -->
+                      <input type="hidden" name="cars[<?= $key ?>][id]" value="<?= $car->id ?>">
+                      <div class="col-md-4">
+                        <input type="text" name="cars[<?= $key ?>][reg_no]" value="<?= set_value("cars[$key][reg_no]",$car->reg_no) ?>" class="form-control form-control-sm">
+                      </div>
+                      <div class="col-md-4">
+                        <input type="text" name="cars[<?= $key ?>][brand_model]" value="<?= set_value("cars[$key][brand_model]",$car->brand_model) ?>" class="form-control form-control-sm">
+                      </div>
+                      <div class="col-md-3">
+                        <select name="cars[<?= $key ?>][status]" class="form-control form-control-sm">
+                          <option value="1" <?= $car->status == 1 ? 'selected' : '' ?>> Enable </option>
+                          <option value="0" <?= $car->status == 0 ? 'selected' : '' ?>> Disable </option>
+                        </select>
+                      </div>
+                    </div> 
+                    <?php } ?>
+                  </div>
+                </div>
               </div>
               <!-- /.col -->
               <div class="col-sm-12">

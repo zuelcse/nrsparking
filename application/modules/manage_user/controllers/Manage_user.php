@@ -503,6 +503,10 @@ class Manage_user extends Backend_Controller {
 		// }
         //$tables = $this->config->item('tables', 'ion_auth');
 		$user = $this->ion_auth->user($id)->row();
+		$cars = $this->Manage_model->cars($id);
+		// echo "<pre>";
+		// print_r($cars);
+		// exit;
 		// echo "<pre>";print_r($user);exit();
 		// Validate field
         $is_unique =  '';
@@ -593,6 +597,39 @@ class Manage_user extends Backend_Controller {
 					}
 				}
 
+				// Cars info update
+				foreach ($this->input->post('cars') as $key => $value) {
+					// Check duplicate registration number
+				    $this->db->where('reg_no', $value['reg_no']);
+				    $this->db->where('id !=', $value['id']);
+
+				    $exists = $this->db->get('cars')->num_rows();
+
+				    if ($exists > 0) {
+				        $this->session->set_flashdata(
+				            'message',
+				            'Car Registration Number "' . $value['reg_no'] . '" already exists.'
+				        );
+
+				        redirect($_SERVER['HTTP_REFERER']);
+				        return;
+				    }
+					// echo "<pre>";
+					// print_r($value);
+					// exit;
+					// code...
+					$form_data = array(
+		                'reg_no' => $value['reg_no'],
+		                'brand_model' => $value['brand_model'],
+		                'status' => $value['status'],
+		                'updated' => date('Y-m-d H:i:s'),
+		            );
+
+	            	if ($this->Common_model->edit('cars', $value['id'], 'id', $form_data)) {
+	            		// print_r($value);
+	            	}
+				}
+				// exit;
 				// check to see if we are updating the user
 				if ($this->ion_auth->update($user->id, $data)) {
 					// redirect them back to the admin page if admin, or to the base url if non admin
@@ -619,6 +656,7 @@ class Manage_user extends Backend_Controller {
 
 		// pass the user to the view
 		$this->data['user'] = $user;
+		$this->data['cars'] = $cars;
 		$this->data['groups'] = $groups;
 		$this->data['currentGroups'] = $currentGroups;
 		$this->data['state'] = $this->Common_model->state();
